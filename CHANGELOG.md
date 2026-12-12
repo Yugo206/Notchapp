@@ -7,6 +7,13 @@ NotchBar adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Join from the notification.** When an event has a meeting link, the
+  notification announcing its start carries a Join button. Notifications also
+  show while NotchBar's own settings are open, where macOS used to hold them
+  back.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
