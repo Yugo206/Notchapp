@@ -149,6 +149,29 @@ final class MenuBarLabelTests: XCTestCase {
         XCTAssertEqual(MenuBarLabel.text(for: soon, enabled: true, includesNextEvent: true, locale: english), "in 3 min")
     }
 
+    // The panel rounds its own wait down: rounding this one up had the menu bar
+    // read "in 19 min" over a panel saying "in 18min".
+    func test_textForSnapshot_roundsTheWaitDown_likeThePanel() {
+        let later = snapshot(nextEventIn: 18 * 60 + 40)
+        let soon = snapshot(nextEventIn: 4 * 60 + 30)
+
+        XCTAssertEqual(later.secondaryMessage, "Next: Next in 18min")
+        XCTAssertEqual(MenuBarLabel.text(for: later, enabled: true, includesNextEvent: true, locale: english), "in 18 min")
+        XCTAssertEqual(soon.secondaryMessage, "Starts in 4m — Next")
+        XCTAssertEqual(MenuBarLabel.text(for: soon, enabled: true, includesNextEvent: true, locale: english), "in 4 min")
+    }
+
+    func test_textForSnapshot_readsNow_inTheLastMinuteBeforeTheStart() {
+        let imminent = snapshot(nextEventIn: 40)
+
+        XCTAssertEqual(imminent.secondaryMessage, "Starts now — Next")
+        XCTAssertEqual(MenuBarLabel.text(for: imminent, enabled: true, includesNextEvent: true, locale: english), "now")
+        XCTAssertEqual(
+            MenuBarLabel.text(for: imminent, enabled: true, includesNextEvent: true, locale: Locale(identifier: "fr")),
+            "maintenant"
+        )
+    }
+
     func test_textForSnapshot_waitsForNothing_unlessAsked() {
         let later = snapshot(nextEventIn: 20 * 60)
 

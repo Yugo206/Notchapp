@@ -95,8 +95,9 @@ final class EventProgressModelIntegrationTests: XCTestCase {
     }
 
     func test_menuBarText_countsDownToTheNextEvent_whenNothingRuns() {
-        // Three minutes: "starting soon", whatever the time of day the suite runs.
-        let manager = Fixtures.calendarManager(events: [Fixtures.event(start: 180, duration: 1800)])
+        // Three and a half minutes: "starting soon" whatever the time of day the
+        // suite runs, and still three once rounded down however long it takes.
+        let manager = Fixtures.calendarManager(events: [Fixtures.event(start: 210, duration: 1800)])
         let waiting = Fixtures.preferences(countdown: true)
         let runningOnly = Fixtures.preferences(countdown: true)
         runningOnly.showsCountdownToNextEvent = false

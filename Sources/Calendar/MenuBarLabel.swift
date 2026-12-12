@@ -15,11 +15,8 @@ enum MenuBarLabel {
         if let remaining = text(remainingSeconds: snapshot.remainingSeconds, locale: locale) {
             return remaining
         }
-        guard includesNextEvent,
-              let wait = text(remainingSeconds: snapshot.secondsUntilStart, locale: locale) else { return nil }
-        // Worded apart from the remaining time, which it would otherwise read
-        // exactly like: `in 12 min` is a wait, `12 min` is what is left.
-        return Localized.string("in \(wait)", locale: locale)
+        guard includesNextEvent else { return nil }
+        return text(secondsUntilStart: snapshot.secondsUntilStart, locale: locale)
     }
 
     static func text(remainingSeconds: Int?, locale: Locale = .current) -> String? {
@@ -27,7 +24,23 @@ enum MenuBarLabel {
 
         // Round up: a countdown that reads "0 min" while the event is still
         // running is wrong, and the last minute should tick away as "1 min".
-        let totalMinutes = (remainingSeconds + 59) / 60
+        return duration(minutes: (remainingSeconds + 59) / 60, locale: locale)
+    }
+
+    /// The wait before the next event. Worded apart from the remaining time,
+    /// which it would otherwise read exactly like: `in 12 min` is a wait,
+    /// `12 min` is what is left.
+    static func text(secondsUntilStart: Int?, locale: Locale = .current) -> String? {
+        guard let secondsUntilStart, secondsUntilStart >= 0 else { return nil }
+
+        // Round down, as the panel's "Starts in" and "Next: … in" do, so that
+        // the two never read a minute apart; under a minute both say "now".
+        let totalMinutes = secondsUntilStart / 60
+        guard totalMinutes > 0 else { return Localized.string("now", locale: locale) }
+        return Localized.string("in \(duration(minutes: totalMinutes, locale: locale))", locale: locale)
+    }
+
+    private static func duration(minutes totalMinutes: Int, locale: Locale) -> String {
         let hours = totalMinutes / 60
         let minutes = totalMinutes % 60
 
