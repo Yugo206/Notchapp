@@ -12,6 +12,9 @@ struct PlannedNotification: Equatable {
     let fireDate: Date
     /// How long before the boundary it fires, which is what the message says.
     let leadMinutes: Int
+    /// The meeting link its Join button opens. Only a start carries one: by the
+    /// time an event is about to end, joining it is no longer the point.
+    var joinURL: URL?
 
     func displayTitle(locale: Locale = .current) -> String {
         title.isEmpty ? Localized.string("Upcoming Meeting", locale: locale) : title
@@ -85,7 +88,8 @@ enum NotificationPlanner {
             kind: kind,
             title: event.title,
             fireDate: fireDate,
-            leadMinutes: leadMinutes
+            leadMinutes: leadMinutes,
+            joinURL: kind == .starting ? event.joinURL : nil
         )
     }
 }

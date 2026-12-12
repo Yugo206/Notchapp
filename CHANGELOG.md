@@ -11,6 +11,10 @@ NotchBar adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - **Choose how early notifications arrive**: 1, 5, 10 or 15 minutes before an
   event starts or ends, in Settings. Five minutes is still the default.
+- **Join from the notification.** When an event has a meeting link, the
+  notification announcing its start carries a Join button. Notifications also
+  show while NotchBar's own settings are open, where macOS used to hold them
+  back.
 
 ## [0.5.0] - 2026-12-04
 

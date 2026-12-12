@@ -175,4 +175,58 @@ final class EventNotifierIntegrationTests: XCTestCase {
 
         XCTAssertTrue(scheduler.addedRequests.isEmpty)
     }
+
+    func test_sync_givesAJoinButton_toTheStartOfAnEventWithAMeetingLink() async throws {
+        let scheduler = FakeScheduler(status: .authorized)
+        let notifier = EventNotifier(scheduler: scheduler, isAvailable: true)
+        let link = try XCTUnwrap(URL(string: "https://meet.google.com/abc-defg-hij"))
+        let event = Fixtures.event(title: "Standup", start: 3600, duration: 1800, joinURL: link, relativeTo: now)
+
+        await notifier.sync(events: [event], preferences: Fixtures.preferences(notifies: true), now: now)
+
+        let requests = scheduler.addedRequests
+        XCTAssertEqual(requests.count, 2)
+        XCTAssertEqual(requests[0].content.categoryIdentifier, NotificationActions.joinableCategory)
+        XCTAssertEqual(
+            NotificationActions.joinURL(
+                actionIdentifier: NotificationActions.joinAction,
+                userInfo: requests[0].content.userInfo
+            ),
+            link
+        )
+        XCTAssertEqual(requests[1].content.categoryIdentifier, "", "the end of an event has nothing to join")
+    }
+
+    func test_sync_givesNoJoinButton_withoutAMeetingLink() async {
+        let scheduler = FakeScheduler(status: .authorized)
+        let notifier = EventNotifier(scheduler: scheduler, isAvailable: true)
+
+        await notifier.sync(events: [upcomingEvent()], preferences: Fixtures.preferences(notifies: true), now: now)
+
+        XCTAssertTrue(scheduler.addedRequests.allSatisfy { $0.content.categoryIdentifier.isEmpty })
+    }
+
+    func test_sync_usesTheChosenLeadTime() async {
+        let scheduler = FakeScheduler(status: .authorized)
+        let notifier = EventNotifier(scheduler: scheduler, isAvailable: true)
+        let preferences = Fixtures.preferences(notifies: true)
+        preferences.notificationLeadMinutes = 10
+        let expected = Calendar.current.dateComponents(
+            [.year, .month, .day, .hour, .minute, .second],
+            from: now.addingTimeInterval(3600 - 600)
+        )
+
+        await notifier.sync(events: [upcomingEvent()], preferences: preferences, now: now)
+
+        let start = scheduler.addedRequests.first
+        let fire = (start?.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+        XCTAssertEqual(fire?.day, expected.day)
+        XCTAssertEqual(fire?.hour, expected.hour)
+        XCTAssertEqual(fire?.minute, expected.minute)
+        XCTAssertEqual(
+            start?.content.body,
+            Localized.string("Starts in \(10) min"),
+            "the message has to name the same delay"
+        )
+    }
 }
