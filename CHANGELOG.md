@@ -7,6 +7,11 @@ NotchBar adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Choose how early notifications arrive**: 1, 5, 10 or 15 minutes before an
+  event starts or ends, in Settings. Five minutes is still the default.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
