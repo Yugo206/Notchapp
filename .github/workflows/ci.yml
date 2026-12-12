@@ -48,6 +48,18 @@ jobs:
         run: swift build -c release
       - name: Launch and stay up
         run: scripts/smoke-launch.sh .build/release/NotchBar
+      # The same .dmg a release ships, built from this run's sources, so a
+      # change can be installed and tried before it merges. The version stays
+      # Info.plist's placeholder; the build number is the run's.
+      - name: Package .dmg
+        run: scripts/package.sh "" "$GITHUB_RUN_NUMBER"
+      - name: Attach the .dmg to the run
+        uses: actions/upload-artifact@v6
+        with:
+          name: NotchBar-dmg
+          path: dist/NotchBar.dmg
+          if-no-files-found: error
+          retention-days: 14
 
   # Releases are built on macos-15; this job reports what a newer toolchain
   # rejects before the release runner has to move.
