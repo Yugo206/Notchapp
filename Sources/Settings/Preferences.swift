@@ -7,8 +7,10 @@ final class Preferences: ObservableObject {
     private enum Keys {
         static let selectedCalendarIdentifiers = "selectedCalendarIdentifiers"
         static let showsMenuBarCountdown = "showsMenuBarCountdown"
+        static let showsCountdownToNextEvent = "showsCountdownToNextEvent"
         static let notifiesBeforeEvents = "notifiesBeforeEvents"
         static let showsRestingProgressLine = "showsRestingProgressLine"
+        static let notificationLeadMinutes = "notificationLeadMinutes"
         static let legacySingleIdentifier = "selectedCalendarIdentifier"
         static let legacySelectedCalendarIDs = "selectedCalendarIDs"
         static let legacyShowsNoMeetingState = "showsNoMeetingState"
@@ -30,12 +32,31 @@ final class Preferences: ObservableObject {
         }
     }
 
+    /// On by default, and only read while the countdown itself is on: with
+    /// nothing running, the menu bar counts down to the next event of the day.
+    @Published var showsCountdownToNextEvent: Bool {
+        didSet {
+            defaults.set(showsCountdownToNextEvent, forKey: Keys.showsCountdownToNextEvent)
+            let state = self.showsCountdownToNextEvent ? "on" : "off"
+            Log.preferences.debug("Countdown to the next event \(state, privacy: .public)")
+        }
+    }
+
     /// Off by default: turning it on triggers the system notification prompt, so
     /// it has to be a deliberate choice rather than something the app assumes.
     @Published var notifiesBeforeEvents: Bool {
         didSet {
             defaults.set(notifiesBeforeEvents, forKey: Keys.notifiesBeforeEvents)
             Log.preferences.debug("Event notifications \(self.notifiesBeforeEvents ? "on" : "off", privacy: .public)")
+        }
+    }
+
+    /// How long before a start or an end the notifications fire. Only the values
+    /// of `NotificationPlanner.leadTimeOptions` are offered.
+    @Published var notificationLeadMinutes: Int {
+        didSet {
+            defaults.set(notificationLeadMinutes, forKey: Keys.notificationLeadMinutes)
+            Log.preferences.debug("Notification lead time \(self.notificationLeadMinutes) min")
         }
     }
 
@@ -63,7 +84,9 @@ final class Preferences: ObservableObject {
 
         self.selectedCalendarIdentifiers = Set(defaults.stringArray(forKey: Keys.selectedCalendarIdentifiers) ?? [])
         self.showsMenuBarCountdown = Self.bool(in: defaults, forKey: Keys.showsMenuBarCountdown, default: true)
+        self.showsCountdownToNextEvent = Self.bool(in: defaults, forKey: Keys.showsCountdownToNextEvent, default: true)
         self.notifiesBeforeEvents = Self.bool(in: defaults, forKey: Keys.notifiesBeforeEvents, default: false)
+        self.notificationLeadMinutes = Self.leadMinutes(in: defaults)
         self.showsRestingProgressLine = Self.bool(in: defaults, forKey: Keys.showsRestingProgressLine, default: false)
     }
 
@@ -71,6 +94,16 @@ final class Preferences: ObservableObject {
     /// "never set", which matters for any toggle that defaults to on.
     static func bool(in defaults: UserDefaults, forKey key: String, default defaultValue: Bool) -> Bool {
         guard let stored = defaults.object(forKey: key) as? Bool else { return defaultValue }
+        return stored
+    }
+
+    /// A stored value Settings no longer offers (a hand edit, a future build
+    /// that offered more) falls back to the default rather than being honoured.
+    static func leadMinutes(in defaults: UserDefaults) -> Int {
+        guard let stored = defaults.object(forKey: Keys.notificationLeadMinutes) as? Int,
+              NotificationPlanner.leadTimeOptions.contains(stored) else {
+            return NotificationPlanner.defaultLeadMinutes
+        }
         return stored
     }
 

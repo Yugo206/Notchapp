@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
+@preconcurrency import UserNotifications
 
 @main
 struct NotchBarApp: App {
@@ -8,6 +9,10 @@ struct NotchBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
+            AgendaView(
+                calendarManager: appDelegate.calendarManager,
+                preferences: appDelegate.preferences
+            )
             SettingsView(
                 preferences: appDelegate.preferences,
                 calendarManager: appDelegate.calendarManager,
@@ -42,20 +47,24 @@ struct NotchBarApp: App {
 }
 
 /// The status item itself: icon alone, plus the remaining time of the running
-/// event when the countdown preference is on. This is the only place NotchBar
-/// shows anything without being hovered.
+/// event — or the wait for the next one — when the countdown preference is on.
+/// This is the only place NotchBar shows anything without being hovered.
 struct MenuBarStatusLabel: View {
     @ObservedObject var progressModel: EventProgressModel
     @ObservedObject var preferences: Preferences
 
     var body: some View {
         if let countdown = progressModel.menuBarText {
+            // Nothing left to count down means the countdown is a wait.
+            let label: LocalizedStringKey = progressModel.snapshot.remainingSeconds == nil
+                ? "Next event"
+                : "Remaining"
             HStack(spacing: 4) {
                 Image(systemName: "capsule.tophalf.filled")
                 Text(countdown)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Remaining", bundle: Localized.resources))
+            .accessibilityLabel(Text(label, bundle: Localized.resources))
             .accessibilityValue(Text(countdown))
         } else {
             Image(systemName: "capsule.tophalf.filled")
@@ -74,6 +83,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let notifier = EventNotifier()
     private var panelController: NotchPanelController?
     private var cancellables = Set<AnyCancellable>()
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        installNotificationResponder()
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -118,5 +131,61 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
             .store(in: &cancellables)
+    }
+}
+
+// MARK: - Notification responses
+
+extension AppDelegate: UNUserNotificationCenterDelegate {
+    /// Registers the Join button and listens for it. Done before launch
+    /// completes, so a Join pressed while NotchBar was not running still
+    /// arrives when the press relaunches it. Without an application bundle
+    /// (`swift run`) the notification centre cannot be reached at all.
+    private func installNotificationResponder() {
+        guard Bundle.main.bundleIdentifier != nil else { return }
+
+        let center = UNUserNotificationCenter.current()
+        let join = UNNotificationAction(
+            identifier: NotificationActions.joinAction,
+            title: Localized.string("Join"),
+            options: []
+        )
+        center.setNotificationCategories([
+            UNNotificationCategory(
+                identifier: NotificationActions.joinableCategory,
+                actions: [join],
+                intentIdentifiers: [],
+                options: []
+            ),
+        ])
+        center.delegate = self
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let joinURL = NotificationActions.joinURL(
+            actionIdentifier: response.actionIdentifier,
+            userInfo: response.notification.request.content.userInfo
+        )
+        if let joinURL {
+            Task { @MainActor in
+                NSWorkspace.shared.open(joinURL)
+            }
+        }
+        completionHandler()
+    }
+
+    /// NotchBar counts as frontmost while its settings are open, and macOS then
+    /// holds its notifications back unless told otherwise. A meeting about to
+    /// start is worth a banner whatever has focus.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound])
     }
 }

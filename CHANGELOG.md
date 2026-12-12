@@ -7,6 +7,30 @@ NotchBar adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Choose how early notifications arrive**: 1, 5, 10 or 15 minutes before an
+  event starts or ends, in Settings. Five minutes is still the default.
+- **Join from the notification.** When an event has a meeting link, the
+  notification announcing its start carries a Join button. Notifications also
+  show while NotchBar's own settings are open, where macOS used to hold them
+  back.
+- **Today's agenda in the menu-bar window**, above the settings: the rest of
+  the day across the tracked calendars, with a Join button on every event that
+  has a meeting link — no need to hover the notch to join.
+- **The menu-bar countdown also counts down to the next event.** With nothing
+  running, it shows the wait before the next event of the day (`in 12 min`),
+  rounded down like the panel's so the two always agree, and `now` in its last
+  minute. Turn off "Also count down to the next event" to keep the icon alone
+  between events.
+
+### Fixed
+
+- **The panel's Join button no longer covers the next event.** It sat over the
+  middle of the elapsed / remaining row, right where `→ <title> <time>` shows;
+  it now sits in the ear left of the notch, facing the settings button, and
+  shrinks to its icon when a wide notch leaves too little room.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
