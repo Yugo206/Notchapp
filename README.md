@@ -223,8 +223,6 @@ docs: document five-state model in README
 
 The CI pipeline runs automatically on every PR: lint first, then in parallel the release build with its launch smoke test, a build with a newer toolchain, the three test layers and the coverage gate. A PR cannot be merged with a failing CI.
 
-**Trying a PR before it merges** — the *Build* job also packages the `.dmg` and attaches it to the run for 14 days. Open the PR's **Checks** tab, pick the CI run, and download **NotchBar-dmg** under *Artifacts* (signed in to GitHub). It comes zipped and, like any browser download, quarantined: unzip it, copy the app to `/Applications`, then run `xattr -dr com.apple.quarantine /Applications/NotchBar.app` before opening it.
-
 Dependabot (`.github/dependabot.yml`) opens one grouped PR a week to bump the GitHub Actions used by the workflows. The package has no third-party Swift dependencies, so nothing else is tracked.
 
 ## Releasing
