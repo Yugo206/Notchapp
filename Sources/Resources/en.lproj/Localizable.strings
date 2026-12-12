@@ -41,3 +41,7 @@
 "Upcoming" = "Upcoming";
 "Version %@ available" = "Version %@ available";
 "tomorrow %@" = "tomorrow %@";
+"+%lld more" = "+%lld more";
+"All day" = "All day";
+"Nothing left today" = "Nothing left today";
+"Today" = "Today";
