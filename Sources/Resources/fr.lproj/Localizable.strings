@@ -42,3 +42,7 @@
 "Upcoming" = "À venir";
 "Version %@ available" = "Version %@ disponible";
 "tomorrow %@" = "demain %@";
+"+%lld more" = "+%lld autres";
+"All day" = "Toute la journée";
+"Nothing left today" = "Plus rien aujourd'hui";
+"Today" = "Aujourd'hui";
