@@ -7,6 +7,14 @@ NotchBar adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **The menu-bar countdown also counts down to the next event.** With nothing
+  running, it shows the wait before the next event of the day (`in 12 min`),
+  rounded down like the panel's so the two always agree, and `now` in its last
+  minute. Turn off "Also count down to the next event" to keep the icon alone
+  between events.
+
 ## [0.5.0] - 2026-12-04
 
 ### Added
