@@ -116,12 +116,17 @@ final class AgendaBuilderTests: XCTestCase {
     // MARK: - Rows
 
     func test_item_namesTheTimeRange() {
-        // 07:00 to 08:30 UTC.
-        let start = calendar.date(bySettingHour: 7, minute: 0, second: 0, of: now)!.timeIntervalSince(now)
+        // 07:00 to 08:30 UTC. The times themselves are the system's to format.
+        let start = calendar.date(bySettingHour: 7, minute: 0, second: 0, of: now)!
+        let end = start.addingTimeInterval(5400)
+        let expected = [start, end]
+            .map { SnapshotBuilder.formattedTime($0, calendar: calendar, locale: english) }
+            .joined(separator: " – ")
 
-        let item = agenda([event("Review", start: start, duration: 5400)]).items.first
+        let item = agenda([event("Review", start: start.timeIntervalSince(now), duration: 5400)]).items.first
 
-        XCTAssertEqual(item?.timeLabel, "07:00 – 08:30")
+        XCTAssertEqual(item?.timeLabel, expected)
+        XCTAssertTrue(expected.contains("30"), expected)
     }
 
     func test_item_carriesTheMeetingLink() {

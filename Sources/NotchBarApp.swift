@@ -47,8 +47,8 @@ struct NotchBarApp: App {
 }
 
 /// The status item itself: icon alone, plus the remaining time of the running
-/// event — or the wait for the next one — when the countdown preference is on. This is the only place NotchBar
-/// shows anything without being hovered.
+/// event — or the wait for the next one — when the countdown preference is on.
+/// This is the only place NotchBar shows anything without being hovered.
 struct MenuBarStatusLabel: View {
     @ObservedObject var progressModel: EventProgressModel
     @ObservedObject var preferences: Preferences
