@@ -267,4 +267,19 @@ final class PreferencesTests: XCTestCase {
     func test_notificationLeadMinutes_defaultIsOneOfTheOptions() {
         XCTAssertTrue(NotificationPlanner.leadTimeOptions.contains(NotificationPlanner.defaultLeadMinutes))
     }
+
+    // MARK: - showsCountdownToNextEvent
+
+    func test_showsCountdownToNextEvent_defaultsToOn_whenNeverSet() {
+        XCTAssertTrue(Preferences(defaults: defaults).showsCountdownToNextEvent)
+    }
+
+    func test_showsCountdownToNextEvent_roundTripsThroughDefaults() {
+        let prefs = Preferences(defaults: defaults)
+
+        prefs.showsCountdownToNextEvent = false
+
+        XCTAssertEqual(defaults.object(forKey: "showsCountdownToNextEvent") as? Bool, false)
+        XCTAssertFalse(Preferences(defaults: defaults).showsCountdownToNextEvent)
+    }
 }

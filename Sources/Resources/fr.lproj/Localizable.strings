@@ -46,3 +46,6 @@
 "All day" = "Toute la journée";
 "Nothing left today" = "Plus rien aujourd'hui";
 "Today" = "Aujourd'hui";
+"Also count down to the next event" = "Décompter aussi jusqu'au prochain événement";
+"in %@" = "dans %@";
+"Next event" = "Prochain événement";
