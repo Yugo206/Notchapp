@@ -76,16 +76,35 @@ struct AgendaList: View {
 private struct AgendaRow: View {
     let item: Agenda.Item
 
+    private var title: some View {
+        Text(item.title)
+            .font(.system(size: 12, weight: item.isRunning ? .semibold : .regular))
+            .lineLimit(1)
+    }
+
     var body: some View {
         HStack(spacing: 8) {
             Circle()
                 .fill(item.color)
                 .frame(width: 8, height: 8)
 
-            Text(item.title)
-                .font(.system(size: 12, weight: item.isRunning ? .semibold : .regular))
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // On the title's line, so that a location never makes the window
+            // taller; a title that leaves it too little room keeps the line.
+            ViewThatFits(in: .horizontal) {
+                if let location = item.location {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        title.fixedSize()
+                        Text(location)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .frame(minWidth: 40, idealWidth: 40, maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                title
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .help(item.location ?? "")
 
             Text(item.timeLabel)
                 .font(.system(size: 11))

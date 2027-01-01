@@ -119,6 +119,7 @@ struct NotchContentView: View {
             case .startingSoon, .upcomingToday, .upcomingLater, .emptyToday, .noCalendar, .accessRevoked:
                 SecondaryContent(
                     message: snapshot.secondaryMessage ?? "",
+                    location: snapshot.location,
                     allDayMessage: snapshot.allDayMessage
                 )
             }
@@ -136,25 +137,16 @@ private struct InProgressContent: View {
     let isAnimating: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(snapshot.title)
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .lineLimit(1)
-                    .foregroundStyle(.white)
+        // The location takes its line from the gap above the bar: the content
+        // area has a fixed height, and the panel does not grow for it.
+        VStack(alignment: .leading, spacing: snapshot.location == nil ? 18 : 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                titleRow
 
-                if snapshot.concurrentEventCount > 0 {
-                    Text(verbatim: "+\(snapshot.concurrentEventCount)")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.42))
-                        .fixedSize()
+                if let location = snapshot.location {
+                    LocationLabel(location: location)
                 }
-
-                Spacer(minLength: 0)
-
-                TimeRangeView(start: snapshot.startTimeLabel, end: snapshot.endTimeLabel)
             }
-            .padding(.trailing, NotchPanelMetrics.contentTrailingClearance)
 
             VStack(alignment: .leading, spacing: 12) {
                 AnimatedProgressBar(progress: snapshot.progress, tint: snapshot.tint, isAnimating: isAnimating)
@@ -181,6 +173,27 @@ private struct InProgressContent: View {
                 }
             }
         }
+    }
+
+    private var titleRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(snapshot.title)
+                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                .lineLimit(1)
+                .foregroundStyle(.white)
+
+            if snapshot.concurrentEventCount > 0 {
+                Text(verbatim: "+\(snapshot.concurrentEventCount)")
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.42))
+                    .fixedSize()
+            }
+
+            Spacer(minLength: 0)
+
+            TimeRangeView(start: snapshot.startTimeLabel, end: snapshot.endTimeLabel)
+        }
+        .padding(.trailing, NotchPanelMetrics.contentTrailingClearance)
     }
 }
 
@@ -209,17 +222,24 @@ private struct NextEventLabel: View {
 
 private struct SecondaryContent: View {
     let message: String
+    var location: String?
     var allDayMessage: String?
 
     var body: some View {
         VStack(spacing: 6) {
             Spacer(minLength: 0)
-            Text(message)
-                .font(.system(size: 17, weight: .medium, design: .rounded))
-                .foregroundStyle(.white.opacity(0.78))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .padding(.trailing, 46)
+            VStack(spacing: 3) {
+                Text(message)
+                    .font(.system(size: 17, weight: .medium, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.78))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+
+                if let location {
+                    LocationLabel(location: location)
+                }
+            }
+            .padding(.trailing, 46)
 
             if let allDayMessage {
                 Text(allDayMessage)

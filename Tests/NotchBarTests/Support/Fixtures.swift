@@ -14,6 +14,7 @@ enum Fixtures {
         duration: TimeInterval,
         calendarID: String = Fixtures.calendarID,
         joinURL: URL? = nil,
+        location: String? = nil,
         relativeTo now: Date = Date()
     ) -> CalendarEvent {
         CalendarEvent(
@@ -23,7 +24,8 @@ enum Fixtures {
             endDate: now.addingTimeInterval(start + duration),
             calendarIdentifier: calendarID,
             color: .blue,
-            joinURL: joinURL
+            joinURL: joinURL,
+            location: location
         )
     }
 

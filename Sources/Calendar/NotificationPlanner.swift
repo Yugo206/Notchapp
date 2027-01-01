@@ -15,6 +15,8 @@ struct PlannedNotification: Equatable {
     /// The meeting link its Join button opens. Only a start carries one: by the
     /// time an event is about to end, joining it is no longer the point.
     var joinURL: URL?
+    /// Where to go. Only a start carries one, for the same reason.
+    var location: String?
 
     func displayTitle(locale: Locale = .current) -> String {
         title.isEmpty ? Localized.string("Upcoming Meeting", locale: locale) : title
@@ -23,6 +25,9 @@ struct PlannedNotification: Equatable {
     func message(locale: Locale = .current) -> String {
         switch kind {
         case .starting:
+            if let location {
+                return Localized.string("Starts in \(leadMinutes) min — \(location)", locale: locale)
+            }
             return Localized.string("Starts in \(leadMinutes) min", locale: locale)
         case .ending:
             return Localized.string("Ends in \(leadMinutes) min", locale: locale)
@@ -89,7 +94,8 @@ enum NotificationPlanner {
             title: event.title,
             fireDate: fireDate,
             leadMinutes: leadMinutes,
-            joinURL: kind == .starting ? event.joinURL : nil
+            joinURL: kind == .starting ? event.joinURL : nil,
+            location: kind == .starting ? event.location : nil
         )
     }
 }

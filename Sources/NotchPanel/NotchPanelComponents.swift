@@ -83,6 +83,23 @@ struct TimeRangeView: View {
     }
 }
 
+/// Where the event takes place, in small under the line that names it. The pin
+/// says what the text is: a room number alone could be anything.
+struct LocationLabel: View {
+    let location: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "mappin.and.ellipse")
+                .accessibilityLabel(Text("Location:", bundle: Localized.resources))
+            Text(location)
+                .lineLimit(1)
+        }
+        .font(.system(size: 12, weight: .medium, design: .rounded))
+        .foregroundStyle(.white.opacity(0.55))
+    }
+}
+
 struct MetricLabel: View {
     let titleKey: LocalizedStringKey
     let value: String

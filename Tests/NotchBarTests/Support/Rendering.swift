@@ -77,6 +77,14 @@ struct RenderedImage {
         return false
     }
 
+    /// How many pixels hold something visible: what grows when a view draws
+    /// one more piece of text.
+    var inkedPixelCount: Int {
+        (0..<height).reduce(0) { count, y in
+            count + (0..<width).count { alpha(x: $0, y: y) > 8 }
+        }
+    }
+
     var isBlank: Bool {
         !hasInk(inRows: 0..<height, threshold: 0)
     }

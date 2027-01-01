@@ -143,6 +143,37 @@ final class PanelRenderingE2ETests: XCTestCase {
         XCTAssertFalse(plain.hasLightPixel(inColumns: earColumns, rows: earRows), "the ear is not empty without a link")
     }
 
+    // MARK: - Location
+
+    private func renderContent(of event: CalendarEvent) throws -> RenderedImage {
+        try XCTUnwrap(RenderedImage(
+            NotchContentView(
+                progressModel: makeModel(events: [event]),
+                shimmerEnabled: false,
+                topInset: ScreenHelper.contentTopInset,
+                height: ScreenHelper.panelHeight
+            ),
+            size: panelSize
+        ))
+    }
+
+    // The panel's height is fixed, so the extra line has to fit in it: neither
+    // up into the notch nor down through the bottom padding.
+    func test_openPanel_fitsTheLocation_runningOrWaiting() throws {
+        let place = "Lecture hall B204, second floor"
+        for start in [-900, 120] as [TimeInterval] {
+            let without = try renderContent(of: Fixtures.event(start: start, duration: 1800))
+            let with = try renderContent(of: Fixtures.event(start: start, duration: 1800, location: place))
+
+            XCTAssertGreaterThan(with.inkedPixelCount, without.inkedPixelCount + 200, "no location, start \(start)")
+            XCTAssertFalse(
+                with.hasInk(inRows: 0..<Int(ScreenHelper.contentTopInset)),
+                "the location pushes the content into the notch, start \(start)"
+            )
+            XCTAssertLessThanOrEqual(try XCTUnwrap(with.lastInkRow), with.height - 20, "start \(start)")
+        }
+    }
+
     // MARK: - Closed panel
 
     // Anything drawn at rest slides with the desktop during a Space switch, so

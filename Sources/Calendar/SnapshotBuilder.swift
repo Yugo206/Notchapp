@@ -95,7 +95,8 @@ enum SnapshotBuilder {
             statusLabel: Localized.string("Upcoming", locale: locale),
             secondaryMessage: Localized.string("Next: \(title) — \(when)", locale: locale),
             tint: event.color,
-            state: .upcomingLater
+            state: .upcomingLater,
+            location: event.location
         )
     }
 
@@ -129,6 +130,7 @@ enum SnapshotBuilder {
             ),
             state: .inProgress,
             joinURL: event.joinURL,
+            location: event.location,
             remainingSeconds: remainingSeconds
         )
     }
@@ -158,6 +160,7 @@ enum SnapshotBuilder {
             tint: event.color,
             state: .startingSoon,
             joinURL: event.joinURL,
+            location: event.location,
             secondsUntilStart: max(Int(event.startDate.timeIntervalSince(now)), 0)
         )
     }
@@ -190,6 +193,7 @@ enum SnapshotBuilder {
             secondaryMessage: Localized.string("Next: \(title) in \(countdown)", locale: locale),
             tint: event.color,
             state: .upcomingToday,
+            location: event.location,
             secondsUntilStart: Int(interval)
         )
     }
@@ -281,6 +285,8 @@ struct CalendarEvent: Equatable {
     let calendarIdentifier: String
     let color: Color
     var joinURL: URL?
+    /// Ready to show: see `EventLocation`.
+    var location: String?
 }
 
 private extension String {

@@ -24,6 +24,10 @@ NotchBar adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   on "Show today's agenda" in Settings.
 - **Choose how early notifications arrive**: 1, 5, 10 or 15 minutes before an
   event starts or ends, in Settings. Five minutes is still the default.
+- **The event's location.** The open panel, the menu-bar agenda and the
+  notification announcing a start now say where the event takes place. A place
+  picked in Calendar is shown by name, without its address, and links are left
+  out: they are what Join opens.
 
 ### Fixed
 

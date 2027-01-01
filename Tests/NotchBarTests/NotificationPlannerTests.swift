@@ -66,6 +66,21 @@ final class NotificationPlannerTests: XCTestCase {
         XCTAssertTrue(planned.allSatisfy { $0.joinURL == nil })
     }
 
+    // MARK: - Location
+
+    func test_plan_saysWhereToGo_onTheStartOnly() {
+        var event = makeEvent(startOffset: 3600, durationSeconds: 3600)
+        event.location = "B204"
+
+        let planned = plan([event])
+
+        XCTAssertEqual(
+            planned.map { $0.message(locale: Locale(identifier: "en")) },
+            ["Starts in 5 min — B204", "Ends in 5 min"]
+        )
+        XCTAssertEqual(planned[0].message(locale: Locale(identifier: "fr")), "Commence dans 5 min — B204")
+    }
+
     // MARK: - Lead time
 
     func test_plan_firesAtTheChosenLeadTime() {

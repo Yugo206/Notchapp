@@ -19,7 +19,8 @@ extension CalendarManager {
             endDate: event.endDate,
             calendarIdentifier: event.calendar.calendarIdentifier,
             color: Color(nsColor: NSColor(cgColor: event.calendar.cgColor) ?? .controlAccentColor),
-            joinURL: MeetingLinkDetector.detect(url: event.url, location: event.location, notes: event.notes)
+            joinURL: MeetingLinkDetector.detect(url: event.url, location: event.location, notes: event.notes),
+            location: EventLocation.displayName(event.location)
         )
     }
 }

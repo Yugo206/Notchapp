@@ -58,6 +58,19 @@ final class AgendaBuilderTests: XCTestCase {
         )
     }
 
+    // MARK: - Location
+
+    func test_agenda_carriesTheLocation_ofTimedAndAllDayEvents() {
+        var maths = event("Maths", start: 1800, duration: 1800)
+        var conference = allDay("Conference")
+        maths.location = "Room B204"
+        conference.location = "Lyon"
+
+        let items = agenda([maths, event("Call", start: 7200, duration: 1800)], allDay: [conference]).items
+
+        XCTAssertEqual(items.map(\.location), ["Lyon", "Room B204", nil])
+    }
+
     // MARK: - What is left of today
 
     func test_agenda_listsTheRunningEventAndTheRestOfToday_inStartOrder() {

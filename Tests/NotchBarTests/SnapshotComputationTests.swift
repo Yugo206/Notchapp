@@ -844,6 +844,45 @@ final class SnapshotComputationTests: XCTestCase {
         XCTAssertNil(snapshot.joinURL)
     }
 
+    // MARK: - Location
+
+    func test_location_isCarriedByEveryStateNamingAnEvent() {
+        let now = fixedNoon()
+        let offsets: [(TimeInterval, EventProgressSnapshot.State)] = [
+            (-300, .inProgress),
+            (180, .startingSoon),
+            (3 * 3600, .upcomingToday),
+            (30 * 3600, .upcomingLater),
+        ]
+        for (offset, state) in offsets {
+            var event = makeEvent(title: "Maths", startOffset: offset, durationSeconds: 1800, relativeTo: now)
+            event.location = "Room B204"
+
+            let snapshot = SnapshotBuilder.computeSnapshot(
+                events: [event], selectedCalendarIDs: [calendarID], now: now, calendar: calendar, locale: english
+            )
+
+            XCTAssertEqual(snapshot.state, state)
+            XCTAssertEqual(snapshot.location, "Room B204", "\(state)")
+        }
+    }
+
+    // The panel then reads "Break": a room under it would pass for the break's.
+    func test_location_isLeftOutDuringABreak() {
+        let now = fixedNoon()
+        var before = makeEvent(title: "Physics", startOffset: -3600, durationSeconds: 3000, relativeTo: now)
+        var after = makeEvent(title: "Maths", startOffset: 1800, durationSeconds: 3600, relativeTo: now)
+        before.location = "Room A101"
+        after.location = "Room B204"
+
+        let snapshot = SnapshotBuilder.computeSnapshot(
+            events: [before, after], selectedCalendarIDs: [calendarID], now: now, calendar: calendar, locale: english
+        )
+
+        XCTAssertEqual(snapshot.state, .onBreak)
+        XCTAssertNil(snapshot.location)
+    }
+
     // MARK: - Equatable (guards redundant @Published invalidations)
 
     func test_snapshot_isEqual_forIdenticalInputsAtSameInstant() {

@@ -11,6 +11,7 @@ struct Agenda: Equatable {
         let color: Color
         let isRunning: Bool
         var joinURL: URL?
+        var location: String?
     }
 
     var items: [Item]
@@ -44,7 +45,8 @@ enum AgendaBuilder {
                     title: event.title,
                     timeLabel: Localized.string("All day", locale: locale),
                     color: event.color,
-                    isRunning: false
+                    isRunning: false,
+                    location: event.location
                 )
             }
 
@@ -79,7 +81,8 @@ enum AgendaBuilder {
             timeLabel: "\(start) – \(end)",
             color: event.color,
             isRunning: isRunning,
-            joinURL: event.joinURL
+            joinURL: event.joinURL,
+            location: event.location
         )
     }
 }
