@@ -90,7 +90,7 @@ struct LocationLabel: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: "mappin.and.ellipse")
+            Image(systemName: "mappin.circle.fill")
                 .accessibilityLabel(Text("Location:", bundle: Localized.resources))
             Text(location)
                 .lineLimit(1)

@@ -226,8 +226,9 @@ private struct SecondaryContent: View {
     var allDayMessage: String?
 
     var body: some View {
+        // Centred by the frame rather than by spacers: the room their spacing
+        // takes is what a two-line message needs to sit above both other lines.
         VStack(spacing: 6) {
-            Spacer(minLength: 0)
             VStack(spacing: 3) {
                 Text(message)
                     .font(.system(size: 17, weight: .medium, design: .rounded))
@@ -249,7 +250,6 @@ private struct SecondaryContent: View {
                     .lineLimit(1)
                     .padding(.trailing, 46)
             }
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

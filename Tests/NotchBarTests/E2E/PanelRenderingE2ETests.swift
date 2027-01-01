@@ -11,9 +11,10 @@ final class PanelRenderingE2ETests: XCTestCase {
     private func makeModel(
         events: [CalendarEvent],
         restingLine: Bool = false,
-        state: CalendarManager.AuthorizationState = .granted
+        state: CalendarManager.AuthorizationState = .granted,
+        allDay: [CalendarEvent] = []
     ) -> EventProgressModel {
-        let manager = Fixtures.calendarManager(state: state, events: events)
+        let manager = Fixtures.calendarManager(state: state, events: events, allDay: allDay)
         let preferences = Fixtures.preferences(restingLine: restingLine)
         owned.append(manager)
         owned.append(preferences)
@@ -145,10 +146,10 @@ final class PanelRenderingE2ETests: XCTestCase {
 
     // MARK: - Location
 
-    private func renderContent(of event: CalendarEvent) throws -> RenderedImage {
+    private func renderContent(of event: CalendarEvent, allDay: [CalendarEvent] = []) throws -> RenderedImage {
         try XCTUnwrap(RenderedImage(
             NotchContentView(
-                progressModel: makeModel(events: [event]),
+                progressModel: makeModel(events: [event], allDay: allDay),
                 shimmerEnabled: false,
                 topInset: ScreenHelper.contentTopInset,
                 height: ScreenHelper.panelHeight
@@ -172,6 +173,26 @@ final class PanelRenderingE2ETests: XCTestCase {
             )
             XCTAssertLessThanOrEqual(try XCTUnwrap(with.lastInkRow), with.height - 20, "start \(start)")
         }
+    }
+
+    // Short of room, SwiftUI cuts the message down to one line. Both lines under
+    // it must then add as much ink to a long message as to a short one.
+    func test_openPanel_keepsATwoLineMessage_aboveTheLocationAndTheAllDayEvent() throws {
+        let holiday = Fixtures.event(title: "Holiday", start: -3600, duration: 86400)
+        func inkAdded(toTitle title: String) throws -> Int {
+            let bare = try renderContent(of: Fixtures.event(title: title, start: 7200, duration: 600))
+            let full = try renderContent(
+                of: Fixtures.event(title: title, start: 7200, duration: 600, location: "Room B204"),
+                allDay: [holiday]
+            )
+            return full.inkedPixelCount - bare.inkedPixelCount
+        }
+
+        let short = try inkAdded(toTitle: "Maths")
+        let long = try inkAdded(toTitle: "A rather long title that needs two whole lines to fit in there")
+
+        XCTAssertGreaterThan(short, 0)
+        XCTAssertEqual(Double(long), Double(short), accuracy: 150)
     }
 
     // MARK: - Closed panel
